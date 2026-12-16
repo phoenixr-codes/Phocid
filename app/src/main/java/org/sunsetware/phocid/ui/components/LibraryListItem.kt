@@ -1,10 +1,16 @@
 package org.sunsetware.phocid.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
@@ -18,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DragHandle
@@ -33,6 +40,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -63,6 +74,7 @@ inline fun LibraryListItemHorizontal(
     highlighted: Boolean = false,
     bordered: Boolean = false,
     dragIndicator: Boolean = false,
+    playing: Boolean = false,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val primaryAlpha by animateFloatAsState(if (deemphasized) INACTIVE_ALPHA else 1f)
@@ -114,6 +126,9 @@ inline fun LibraryListItemHorizontal(
                         lead()
                     }
                 }
+                if (playing && !selected) {
+                    PlayingWaveEffect(Modifier.align(Alignment.BottomEnd))
+                }
             }
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -160,6 +175,7 @@ inline fun LibraryListItemCard(
     crossinline image: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    playing: Boolean = false,
 ) {
     val contentColor = color.contentColor()
     Card(
@@ -174,6 +190,9 @@ inline fun LibraryListItemCard(
                 contentAlignment = Alignment.Center,
             ) {
                 image()
+                if (playing) {
+                    PlayingWaveEffect(Modifier.align(Alignment.BottomEnd).padding(8.dp))
+                }
                 androidx.compose.animation.AnimatedVisibility(
                     visible = selected,
                     enter = fadeIn(),
@@ -223,10 +242,18 @@ inline fun LibraryListItemCompactCard(
     shape: Shape,
     crossinline image: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    playing: Boolean = false,
 ) {
     val secondaryColor = contentColorVariant()
     Card(shape = shape, modifier = modifier) {
-        image()
+        Box(
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f, matchHeightConstraintsFirst = true),
+        ) {
+            image()
+            if (playing) {
+                PlayingWaveEffect(Modifier.align(Alignment.BottomEnd).padding(8.dp))
+            }
+        }
         Column(modifier = Modifier.padding(16.dp)) {
             SingleLineText(
                 text = title,
@@ -238,6 +265,52 @@ inline fun LibraryListItemCompactCard(
                 style = Typography.bodySmall,
                 color = secondaryColor,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+@PublishedApi
+internal fun PlayingWaveEffect(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "playingWave")
+    val heights =
+        List(3) { index ->
+            transition.animateFloat(
+                initialValue = 0.25f,
+                targetValue = 0.9f,
+                animationSpec =
+                    infiniteRepeatable(
+                        animation = tween(durationMillis = 420, delayMillis = index * 110),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                label = "playingWaveBar$index",
+            )
+        }
+    Canvas(
+        modifier =
+            modifier
+                .padding(2.dp)
+                .size(28.dp, 22.dp)
+                .clip(RoundedCornerShape(7.dp))
+                .background(Color.Black.copy(alpha = 0.62f)),
+    ) {
+        val barWidth = 2.5.dp.toPx()
+        val gap = 2.5.dp.toPx()
+        val maxHeight = size.height * 0.72f
+        val totalWidth = barWidth * heights.size + gap * (heights.size - 1)
+        val startX = (size.width - totalWidth) / 2
+        heights.forEachIndexed { index, height ->
+            val barHeight = maxHeight * height.value
+            drawRoundRect(
+                color = Color.White,
+                topLeft =
+                    Offset(
+                        x = startX + index * (barWidth + gap),
+                        y = (size.height - barHeight) / 2,
+                    ),
+                size = Size(barWidth, barHeight),
+                cornerRadius = CornerRadius(barWidth / 2),
             )
         }
     }

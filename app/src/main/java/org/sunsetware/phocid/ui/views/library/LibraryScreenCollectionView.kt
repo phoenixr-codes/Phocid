@@ -570,6 +570,7 @@ data class ArtistCollectionViewInfo(val artist: Artist) : CollectionViewInfo() {
                     slice.album.name,
                     Strings.separate(slice.album.year?.toString(), slice.album.displayAlbumArtist),
                     Artwork.Track(slice.album.tracks.firstOrNull() ?: InvalidTrack),
+                    tracks = slice.album.tracks,
                 ) { library ->
                     library.artists[artist.name]
                         ?.albumSlices
@@ -620,6 +621,7 @@ data class AlbumArtistCollectionViewInfo(val albumArtist: AlbumArtist) : Collect
                     album.name,
                     Strings.separate(album.year?.toString(), album.displayAlbumArtist),
                     Artwork.Track(album.tracks.firstOrNull() ?: InvalidTrack),
+                    tracks = album.tracks,
                 ) { library ->
                     library.albums[album.albumKey]?.let { AlbumCollectionViewInfo(it) }
                 }
@@ -869,6 +871,7 @@ data class CollectionViewCardInfo(
     val title: String,
     val subtitle: String,
     val artwork: Artwork,
+    val tracks: List<Track> = emptyList(),
     val content: (LibraryIndex) -> CollectionViewInfo?,
 ) : Sortable by sortable
 
@@ -876,6 +879,8 @@ data class CollectionViewCardInfo(
 fun LibraryScreenCollectionView(
     state: LibraryScreenCollectionViewState,
     viewModel: MainViewModel = viewModel(),
+    playingTrack: Track? = null,
+    isPlaying: Boolean = false,
 ) {
     val uiManager = viewModel.uiManager
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
@@ -958,6 +963,10 @@ fun LibraryScreenCollectionView(
                                         title = card.title,
                                         subtitle = card.subtitle,
                                         shape = preferences.shapePreference.cardShape,
+                                        playing =
+                                            isPlaying &&
+                                                playingTrack != null &&
+                                                card.tracks.any { it.id == playingTrack.id },
                                         image = {
                                             ArtworkImage(
                                                 artwork = card.artwork,
@@ -1059,6 +1068,10 @@ fun LibraryScreenCollectionView(
                                     }
                                     .animateItem(fadeInSpec = null, fadeOutSpec = null),
                             selected = selected,
+                            playing =
+                                isPlaying &&
+                                    playingTrack != null &&
+                                    info.playTracks.any { it.id == playingTrack.id },
                             highlighted = searchResults.contains(index),
                             bordered = index == searchIndex,
                         )

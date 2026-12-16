@@ -115,6 +115,7 @@ import org.sunsetware.phocid.data.InvalidTrack
 import org.sunsetware.phocid.data.LibraryIndex
 import org.sunsetware.phocid.data.PlayerManager
 import org.sunsetware.phocid.data.SortingOption
+import org.sunsetware.phocid.data.Track
 import org.sunsetware.phocid.data.sorted
 import org.sunsetware.phocid.globals.Strings
 import org.sunsetware.phocid.ui.components.AnimatedForwardBackwardTransition
@@ -175,6 +176,20 @@ fun LibraryScreen(
     val playerManager = viewModel.playerManager
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
     val libraryIndex by viewModel.libraryIndex.collectAsStateWithLifecycle()
+    val playerState by playerManager.state.collectAsStateWithLifecycle()
+    val isPlaying by
+        remember(playerManager, coroutineScope) {
+                playerManager.transientState.map(coroutineScope) { it.isPlaying }
+            }
+            .collectAsStateWithLifecycle()
+    val playingTrack =
+        if (isPlaying) {
+            playerState.actualPlayQueue
+                .getOrNull(playerState.currentIndex)
+                ?.let(libraryIndex.tracks::get)
+        } else {
+            null
+        }
     val uiManager = viewModel.uiManager
     val homeViewState = uiManager.libraryScreenHomeViewState
     val collectionViewStack by
@@ -391,9 +406,17 @@ fun LibraryScreen(
         ) {
             AnimatedForwardBackwardTransition(collectionViewStack) { animatedCollectionViewState ->
                 if (animatedCollectionViewState == null) {
-                    LibraryScreenHomeView(homeViewState)
+                    LibraryScreenHomeView(
+                        homeViewState,
+                        playingTrack = playingTrack,
+                        isPlaying = isPlaying,
+                    )
                 } else {
-                    LibraryScreenCollectionView(animatedCollectionViewState)
+                    LibraryScreenCollectionView(
+                        animatedCollectionViewState,
+                        playingTrack = playingTrack,
+                        isPlaying = isPlaying,
+                    )
                 }
             }
 

@@ -559,6 +559,8 @@ data class LibraryScreenHomeViewTabState(
 fun LibraryScreenHomeView(
     state: LibraryScreenHomeViewState,
     viewModel: MainViewModel = viewModel(),
+    playingTrack: Track? = null,
+    isPlaying: Boolean = false,
 ) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
 
@@ -583,6 +585,9 @@ fun LibraryScreenHomeView(
                         cardShape = preferences.shapePreference.cardShape,
                         coloredCards = preferences.coloredCards,
                         alwaysShowHintOnScroll = preferences.alwaysShowHintOnScroll,
+                        tabType = tab.type,
+                        playingTrack = playingTrack,
+                        isPlaying = isPlaying,
                     )
                 } else {
                     // Not providing a composable will cause internal crash in pager
@@ -692,6 +697,9 @@ private fun LibraryList(
     cardShape: Shape,
     coloredCards: Boolean,
     alwaysShowHintOnScroll: Boolean,
+    tabType: LibraryScreenTabType,
+    playingTrack: Track?,
+    isPlaying: Boolean,
 ) {
     val viewModel = viewModel<MainViewModel>()
     val haptics = LocalHapticFeedback.current
@@ -732,6 +740,13 @@ private fun LibraryList(
                                     }
                                     .animateItem(fadeInSpec = null, fadeOutSpec = null),
                             selected = selected,
+                            playing =
+                                isPlaying &&
+                                    (tabType == LibraryScreenTabType.TRACKS ||
+                                        tabType == LibraryScreenTabType.ALBUMS ||
+                                        tabType == LibraryScreenTabType.PLAYLISTS) &&
+                                    playingTrack != null &&
+                                    info.tracks().any { it.id == playingTrack.id },
                         )
                     }
                 }
@@ -777,6 +792,13 @@ private fun LibraryList(
                                     }
                                     .animateItem(fadeInSpec = null, fadeOutSpec = null),
                             selected = selected,
+                            playing =
+                                isPlaying &&
+                                    (tabType == LibraryScreenTabType.TRACKS ||
+                                        tabType == LibraryScreenTabType.ALBUMS ||
+                                        tabType == LibraryScreenTabType.PLAYLISTS) &&
+                                    playingTrack != null &&
+                                    info.tracks().any { it.id == playingTrack.id },
                         )
                     }
                 }
