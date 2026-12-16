@@ -183,13 +183,9 @@ fun LibraryScreen(
             }
             .collectAsStateWithLifecycle()
     val playingTrack =
-        if (isPlaying) {
-            playerState.actualPlayQueue
-                .getOrNull(playerState.currentIndex)
-                ?.let(libraryIndex.tracks::get)
-        } else {
-            null
-        }
+        playerState.actualPlayQueue
+            .getOrNull(playerState.currentIndex)
+            ?.let(libraryIndex.tracks::get)
     val uiManager = viewModel.uiManager
     val homeViewState = uiManager.libraryScreenHomeViewState
     val collectionViewStack by

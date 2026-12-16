@@ -964,9 +964,9 @@ fun LibraryScreenCollectionView(
                                         subtitle = card.subtitle,
                                         shape = preferences.shapePreference.cardShape,
                                         playing =
-                                            isPlaying &&
-                                                playingTrack != null &&
+                                            playingTrack != null &&
                                                 card.tracks.any { it.id == playingTrack.id },
+                                        waveAnimated = isPlaying,
                                         image = {
                                             ArtworkImage(
                                                 artwork = card.artwork,
@@ -1069,9 +1069,9 @@ fun LibraryScreenCollectionView(
                                     .animateItem(fadeInSpec = null, fadeOutSpec = null),
                             selected = selected,
                             playing =
-                                isPlaying &&
-                                    playingTrack != null &&
+                                playingTrack != null &&
                                     info.playTracks.any { it.id == playingTrack.id },
+                            waveAnimated = isPlaying,
                             highlighted = searchResults.contains(index),
                             bordered = index == searchIndex,
                         )

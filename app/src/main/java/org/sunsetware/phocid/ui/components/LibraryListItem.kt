@@ -75,6 +75,7 @@ inline fun LibraryListItemHorizontal(
     bordered: Boolean = false,
     dragIndicator: Boolean = false,
     playing: Boolean = false,
+    waveAnimated: Boolean = true,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val primaryAlpha by animateFloatAsState(if (deemphasized) INACTIVE_ALPHA else 1f)
@@ -127,7 +128,7 @@ inline fun LibraryListItemHorizontal(
                     }
                 }
                 if (playing && !selected) {
-                    PlayingWaveEffect(Modifier.align(Alignment.BottomEnd))
+                    PlayingWaveEffect(Modifier.align(Alignment.BottomEnd), waveAnimated)
                 }
             }
         }
@@ -176,6 +177,7 @@ inline fun LibraryListItemCard(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     playing: Boolean = false,
+    waveAnimated: Boolean = true,
 ) {
     val contentColor = color.contentColor()
     Card(
@@ -191,7 +193,10 @@ inline fun LibraryListItemCard(
             ) {
                 image()
                 if (playing) {
-                    PlayingWaveEffect(Modifier.align(Alignment.BottomEnd).padding(8.dp))
+                    PlayingWaveEffect(
+                        Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                        waveAnimated,
+                    )
                 }
                 androidx.compose.animation.AnimatedVisibility(
                     visible = selected,
@@ -243,6 +248,7 @@ inline fun LibraryListItemCompactCard(
     crossinline image: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     playing: Boolean = false,
+    waveAnimated: Boolean = true,
 ) {
     val secondaryColor = contentColorVariant()
     Card(shape = shape, modifier = modifier) {
@@ -251,7 +257,10 @@ inline fun LibraryListItemCompactCard(
         ) {
             image()
             if (playing) {
-                PlayingWaveEffect(Modifier.align(Alignment.BottomEnd).padding(8.dp))
+                PlayingWaveEffect(
+                    Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                    waveAnimated,
+                )
             }
         }
         Column(modifier = Modifier.padding(16.dp)) {
@@ -272,20 +281,24 @@ inline fun LibraryListItemCompactCard(
 
 @Composable
 @PublishedApi
-internal fun PlayingWaveEffect(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "playingWave")
+internal fun PlayingWaveEffect(modifier: Modifier = Modifier, animated: Boolean = true) {
     val heights =
-        List(3) { index ->
-            transition.animateFloat(
-                initialValue = 0.25f,
-                targetValue = 0.9f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = 420, delayMillis = index * 110),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-                label = "playingWaveBar$index",
-            )
+        if (animated) {
+            val transition = rememberInfiniteTransition(label = "playingWave")
+            List(3) { index ->
+                transition.animateFloat(
+                    initialValue = 0.25f,
+                    targetValue = 0.9f,
+                    animationSpec =
+                        infiniteRepeatable(
+                            animation = tween(durationMillis = 420, delayMillis = index * 110),
+                            repeatMode = RepeatMode.Reverse,
+                        ),
+                    label = "playingWaveBar$index",
+                ).value
+            }
+        } else {
+            listOf(0.35f, 0.75f, 0.45f)
         }
     Canvas(
         modifier =
@@ -301,7 +314,7 @@ internal fun PlayingWaveEffect(modifier: Modifier = Modifier) {
         val totalWidth = barWidth * heights.size + gap * (heights.size - 1)
         val startX = (size.width - totalWidth) / 2
         heights.forEachIndexed { index, height ->
-            val barHeight = maxHeight * height.value
+            val barHeight = maxHeight * height
             drawRoundRect(
                 color = Color.White,
                 topLeft =

@@ -741,12 +741,12 @@ private fun LibraryList(
                                     .animateItem(fadeInSpec = null, fadeOutSpec = null),
                             selected = selected,
                             playing =
-                                isPlaying &&
-                                    (tabType == LibraryScreenTabType.TRACKS ||
-                                        tabType == LibraryScreenTabType.ALBUMS ||
-                                        tabType == LibraryScreenTabType.PLAYLISTS) &&
+                                (tabType == LibraryScreenTabType.TRACKS ||
+                                    tabType == LibraryScreenTabType.ALBUMS ||
+                                    tabType == LibraryScreenTabType.PLAYLISTS) &&
                                     playingTrack != null &&
                                     info.tracks().any { it.id == playingTrack.id },
+                            waveAnimated = isPlaying,
                         )
                     }
                 }
@@ -793,12 +793,12 @@ private fun LibraryList(
                                     .animateItem(fadeInSpec = null, fadeOutSpec = null),
                             selected = selected,
                             playing =
-                                isPlaying &&
-                                    (tabType == LibraryScreenTabType.TRACKS ||
-                                        tabType == LibraryScreenTabType.ALBUMS ||
-                                        tabType == LibraryScreenTabType.PLAYLISTS) &&
+                                (tabType == LibraryScreenTabType.TRACKS ||
+                                    tabType == LibraryScreenTabType.ALBUMS ||
+                                    tabType == LibraryScreenTabType.PLAYLISTS) &&
                                     playingTrack != null &&
                                     info.tracks().any { it.id == playingTrack.id },
+                            waveAnimated = isPlaying,
                         )
                     }
                 }
